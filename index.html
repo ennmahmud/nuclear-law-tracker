@@ -75,7 +75,10 @@ nav.weeks button .dot.part{background:#EF9F27;}
 .tag.danger{background:var(--red-bg); color:var(--red);}
 .tag.info{background:var(--blue-bg); color:var(--blue);}
 .tag.grade{background:var(--teal-bg); color:var(--teal);}
-.cfoot{padding:14px 24px 18px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink2);}
+.cfoot{padding:14px 24px 18px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink2); display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;}
+.sharebtn{flex:none; font-family:inherit; font-size:13px; font-weight:600; color:var(--ink); background:transparent; border:1px solid var(--line2); border-radius:8px; padding:8px 16px; cursor:pointer;}
+.sharebtn:hover{background:var(--bg);}
+.sharebtn:active{transform:scale(.98);}
 .keydates{margin-top:22px;}
 .keydates h3{font-size:14px; font-weight:600; margin-bottom:10px; color:var(--ink2);}
 .kd{display:flex; gap:12px; padding:10px 14px; background:var(--card); border:1px solid var(--line); border-radius:10px; margin-bottom:7px; font-size:13px; align-items:center;}
@@ -261,7 +264,8 @@ function render(){
         '<circle cx="20" cy="20" r="16" fill="none" stroke="var(--teal-mid)" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="'+off+'"/></svg>'+
         '<span class="num">'+done+'/'+tasks.length+'</span></div>'+
     '</div>'+ alert + '<div class="tasks" id="rows"></div>'+
-    '<div class="cfoot">'+(w.prep? 'Assignment prep: reflective report 3,000 words (40%) · Kenbia case study 5,000 words (60%) · due Mon 19 Oct 12:00 UK.' : 'Weekly habit: journal entry (→ reflective report, 40%) and Kenbia file note (→ case study, 60%).')+'</div>'+
+    '<div class="cfoot"><span>'+(w.prep? 'Assignment prep: reflective report 3,000 words (40%) · Kenbia case study 5,000 words (60%) · due Mon 19 Oct 12:00 UK.' : 'Weekly habit: journal entry (→ reflective report, 40%) and Kenbia file note (→ case study, 60%).')+'</span>'+
+    '<button class="sharebtn" onclick="shareWeek()">Share week</button></div>'+
    '</div>';
 
   const rows = document.getElementById("rows");
@@ -289,6 +293,131 @@ function render(){
   document.getElementById("cd").textContent = days;
 }
 render();
+
+function wrapText(ctx, text, maxW){
+  const words = text.split(" ");
+  const lines = []; let line = "";
+  for (const wd of words){
+    const test = line ? line+" "+wd : wd;
+    if (ctx.measureText(test).width > maxW && line){ lines.push(line); line = wd; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+const TAGC = {danger:["#FAECE7","#993c1d"], warn:["#FAEEDA","#854F0B"], info:["#E6F1FB","#185FA5"], def:["#F1EFE8","#5F5E5A"]};
+
+function shareWeek(){
+  const w = W[sel-1];
+  const tasks = buildTasks(w);
+  const st = store["w"+w.n] || {};
+  const done = tasks.filter((_,i)=>st[i]).length;
+  const start = new Date(w.s+"T00:00:00");
+  const end = new Date(start.getTime()+6*DAY);
+  const days = Math.max(0, Math.ceil((DEADLINE-new Date())/DAY));
+
+  const WPX=1080, PAD=64, DAYW=132, CIRC=44;
+  const SANS = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const meas = document.createElement("canvas").getContext("2d");
+
+  meas.font = "600 44px "+SANS;
+  const titleLines = wrapText(meas, w.unit, WPX-PAD*2-180);
+  const TEXTW = WPX-PAD*2-CIRC-24-DAYW-16-170;
+  meas.font = "400 27px "+SANS;
+  const rowLines = tasks.map(t=>wrapText(meas, t.txt, TEXTW));
+  const rowH = rowLines.map(l=>Math.max(76, l.length*36+34));
+
+  let H = 76 + 40 + titleLines.length*52 + 44 + 46;
+  const rowsY = H;
+  H += rowH.reduce((a,b)=>a+b,0) + 30 + 100;
+
+  const c = document.createElement("canvas");
+  c.width = WPX*2; c.height = H*2;
+  const ctx = c.getContext("2d");
+  ctx.scale(2,2);
+
+  ctx.fillStyle = "#f6f5f1"; ctx.fillRect(0,0,WPX,H);
+  ctx.fillStyle = "#ffffff"; rr(ctx,24,24,WPX-48,H-48,28); ctx.fill();
+  ctx.strokeStyle = "#e4e2da"; ctx.lineWidth = 2; rr(ctx,24,24,WPX-48,H-48,28); ctx.stroke();
+
+  let y = 96;
+  ctx.fillStyle = "#9a988f"; ctx.font = "600 23px "+SANS;
+  ctx.fillText(("NUCLEAR ENERGY LAW · WEEK "+w.n+" · "+fmt(start)+" – "+fmt(end)).toUpperCase(), PAD, y);
+  y += 40;
+  ctx.fillStyle = "#1a1a18"; ctx.font = "600 44px "+SANS;
+  for (const l of titleLines){ y += 52; ctx.fillText(l, PAD, y-10); }
+  ctx.fillStyle = "#5f5e5a"; ctx.font = "400 28px "+SANS;
+  y += 40; ctx.fillText(w.topic, PAD, y-6);
+
+  const rx = WPX-PAD-58, ry2 = 130, R = 44;
+  ctx.strokeStyle = "#e4e2da"; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.arc(rx,ry2,R,0,Math.PI*2); ctx.stroke();
+  if (done>0){
+    ctx.strokeStyle = "#1D9E75"; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(rx,ry2,R,-Math.PI/2,-Math.PI/2+Math.PI*2*done/tasks.length); ctx.stroke();
+  }
+  ctx.fillStyle = "#1a1a18"; ctx.font = "600 27px "+SANS; ctx.textAlign = "center";
+  ctx.fillText(done+"/"+tasks.length, rx, ry2+9); ctx.textAlign = "left";
+
+  y = rowsY;
+  ctx.strokeStyle = "#e4e2da"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(PAD,y-24); ctx.lineTo(WPX-PAD,y-24); ctx.stroke();
+
+  tasks.forEach((t,i)=>{
+    const lines = rowLines[i], h = rowH[i], cy = y + 34;
+    const isDone = !!st[i];
+    if (isDone){ ctx.fillStyle = "#1D9E75"; ctx.beginPath(); ctx.arc(PAD+CIRC/2, cy, CIRC/2, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(PAD+13,cy+1); ctx.lineTo(PAD+20,cy+9); ctx.lineTo(PAD+32,cy-9); ctx.stroke();
+    } else { ctx.strokeStyle = "#c9c7bd"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(PAD+CIRC/2, cy, CIRC/2-2, 0, Math.PI*2); ctx.stroke(); }
+    const dx = PAD+CIRC+24;
+    ctx.fillStyle = isDone ? "#9a988f" : "#1a1a18"; ctx.font = "600 27px "+SANS;
+    ctx.fillText(t.day, dx, cy+3);
+    ctx.fillStyle = "#9a988f"; ctx.font = "400 22px "+SANS;
+    ctx.fillText(t.date, dx, cy+31);
+    ctx.fillStyle = isDone ? "#9a988f" : "#1a1a18"; ctx.font = "400 27px "+SANS;
+    let ty = cy+3;
+    for (const l of lines){ ctx.fillText(l, dx+DAYW+16, ty); ty += 36; }
+    if (isDone){
+      ctx.strokeStyle = "#9a988f"; ctx.lineWidth = 2;
+      let sy = cy-6;
+      for (const l of lines){ const lw = ctx.measureText(l).width;
+        ctx.beginPath(); ctx.moveTo(dx+DAYW+16,sy); ctx.lineTo(dx+DAYW+16+lw,sy); ctx.stroke(); sy += 36; }
+    }
+    const [tbg,tfg] = TAGC[t.cls] || TAGC.def;
+    ctx.font = "600 21px "+SANS;
+    const tw = ctx.measureText(t.tag).width;
+    ctx.fillStyle = tbg; rr(ctx, WPX-PAD-tw-36, cy-20, tw+36, 40, 20); ctx.fill();
+    ctx.fillStyle = tfg; ctx.fillText(t.tag, WPX-PAD-tw-18, cy+8);
+    y += h;
+  });
+
+  y += 6;
+  ctx.strokeStyle = "#e4e2da"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(PAD,y); ctx.lineTo(WPX-PAD,y); ctx.stroke();
+  ctx.fillStyle = "#5f5e5a"; ctx.font = "400 25px "+SANS;
+  ctx.fillText(days+" days to the final deadline · Mon 19 Oct, 12:00 UK", PAD, y+52);
+  ctx.fillStyle = "#9a988f"; ctx.font = "400 22px "+SANS;
+  ctx.textAlign = "right"; ctx.fillText("DL LLM 34795 · study tracker", WPX-PAD, y+52); ctx.textAlign = "left";
+
+  c.toBlob(async blob=>{
+    const fname = "nuclear-law-week-"+w.n+".png";
+    const file = new File([blob], fname, {type:"image/png"});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      try { await navigator.share({files:[file], title:"Week "+w.n+" — "+w.unit}); return; } catch(e){ if (e.name==="AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = fname;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  }, "image/png");
+}
 </script>
 </body>
 </html>
