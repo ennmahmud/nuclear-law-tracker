@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuclear Energy Law — Study Tracker</title>
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#1a1a18; --ink2:#5f5e5a; --ink3:#9a988f;
+  --line:#e4e2da; --line2:#c9c7bd;
+  --teal:#0F6E56; --teal-bg:#E1F5EE; --teal-mid:#1D9E75;
+  --red:#993c1d; --red-bg:#FAECE7;
+  --amber:#854F0B; --amber-bg:#FAEEDA;
+  --blue:#185FA5; --blue-bg:#E6F1FB;
+  --accent:#1F4E5F;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#161615; --card:#232322; --ink:#eceae4; --ink2:#a8a69e; --ink3:#75736c;
+    --line:#383836; --line2:#4c4b48;
+    --teal-bg:#0a3d30; --teal:#7fd8b8;
+    --red-bg:#43200f; --red:#f0997b;
+    --amber-bg:#3d2a06; --amber:#fac775;
+    --blue-bg:#0c2c4a; --blue:#85b7eb;
+    --accent:#9cc4d1;
+  }
+}
+*{box-sizing:border-box; margin:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; padding:24px 16px 60px;}
+.wrap{max-width:920px; margin:0 auto;}
+header.top{display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px;}
+h1{font-size:22px; font-weight:600; letter-spacing:-0.2px;}
+.sub{font-size:13px; color:var(--ink2); margin-top:2px;}
+.countdown{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 16px; text-align:center;}
+.countdown b{font-size:20px; display:block; color:var(--accent);}
+.countdown span{font-size:11px; color:var(--ink3);}
+.overall{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:20px;}
+.overall .bar{height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin-top:8px;}
+.overall .fill{height:100%; background:var(--teal-mid); border-radius:4px; transition:width .3s;}
+.overall .lbl{display:flex; justify-content:space-between; font-size:12px; color:var(--ink2);}
+nav.weeks{display:flex; gap:6px; overflow-x:auto; padding-bottom:10px; margin-bottom:18px; -webkit-overflow-scrolling:touch;}
+nav.weeks button{flex:none; border:1px solid var(--line); background:var(--card); color:var(--ink2); border-radius:20px; padding:7px 13px; font-size:12.5px; cursor:pointer; font-family:inherit; position:relative;}
+nav.weeks button.cur{border-color:var(--teal-mid); color:var(--teal); font-weight:600;}
+nav.weeks button.active{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600;}
+nav.weeks button .dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-left:6px; background:var(--line2); vertical-align:1px;}
+nav.weeks button .dot.done{background:var(--teal-mid);}
+nav.weeks button .dot.part{background:#EF9F27;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden;}
+.chead{padding:22px 24px 18px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:14px;}
+.chead .eyebrow{font-size:11.5px; letter-spacing:.5px; text-transform:uppercase; color:var(--ink3);}
+.chead h2{font-size:19px; font-weight:600; margin-top:5px; letter-spacing:-0.2px;}
+.chead .topic{font-size:13.5px; color:var(--ink2); margin-top:3px;}
+.ring{position:relative; width:60px; height:60px; flex:none;}
+.ring svg{transform:rotate(-90deg);}
+.ring .num{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600;}
+.alert{padding:11px 24px; font-size:13px; display:flex; gap:9px; align-items:flex-start;}
+.alert.red{background:var(--red-bg); color:var(--red);}
+.alert.amber{background:var(--amber-bg); color:var(--amber);}
+.alert.blue{background:var(--blue-bg); color:var(--blue);}
+.tasks{padding:10px 12px;}
+.row{display:flex; align-items:center; gap:13px; padding:11px 12px; border-radius:10px; cursor:pointer; user-select:none;}
+.row:hover{background:var(--bg);}
+.chk{width:22px; height:22px; flex:none; border-radius:50%; border:1.6px solid var(--line2); display:flex; align-items:center; justify-content:center;}
+.row.done .chk{background:var(--teal-mid); border-color:var(--teal-mid);}
+.row.done .chk svg{display:block;}
+.chk svg{display:none;}
+.day{width:56px; flex:none;}
+.day b{display:block; font-size:13px; font-weight:600;}
+.day span{font-size:11px; color:var(--ink3);}
+.row.done .day b{color:var(--ink3);}
+.txt{flex:1; font-size:14px;}
+.row.done .txt{color:var(--ink3); text-decoration:line-through;}
+.tag{flex:none; font-size:11px; padding:3px 10px; border-radius:10px; white-space:nowrap; background:var(--bg); color:var(--ink2);}
+.tag.warn{background:var(--amber-bg); color:var(--amber);}
+.tag.danger{background:var(--red-bg); color:var(--red);}
+.tag.info{background:var(--blue-bg); color:var(--blue);}
+.tag.grade{background:var(--teal-bg); color:var(--teal);}
+.cfoot{padding:14px 24px 18px; border-top:1px solid var(--line); font-size:12.5px; color:var(--ink2);}
+.keydates{margin-top:22px;}
+.keydates h3{font-size:14px; font-weight:600; margin-bottom:10px; color:var(--ink2);}
+.kd{display:flex; gap:12px; padding:10px 14px; background:var(--card); border:1px solid var(--line); border-radius:10px; margin-bottom:7px; font-size:13px; align-items:center;}
+.kd b{min-width:86px; color:var(--accent);}
+footer{margin-top:26px; font-size:11.5px; color:var(--ink3); text-align:center;}
+@media (max-width:560px){ .day{width:46px;} .tag{display:none;} .chead{padding:18px 16px 14px;} .tasks{padding:8px 6px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>The law relating to nuclear energy</h1>
+      <p class="sub">DL LLM 34795 · University of Birmingham · June–October 2026 · tasks due Mondays 12:00 UK</p>
+    </div>
+    <div class="countdown"><b id="cd">—</b><span>days to final deadline<br>Mon 19 Oct, 12:00 UK</span></div>
+  </header>
+
+  <div class="overall">
+    <div class="lbl"><span>Overall module progress</span><span id="ovlbl">0%</span></div>
+    <div class="bar"><div class="fill" id="ovfill" style="width:0%"></div></div>
+  </div>
+
+  <nav class="weeks" id="nav"></nav>
+  <div id="main"></div>
+
+  <div class="keydates">
+    <h3>Key dates</h3>
+    <div class="kd"><b>Mon 10 Aug</b><span>Formative Assignment 1: Reflection — practice run for the reflective report, bespoke feedback given</span></div>
+    <div class="kd"><b>10–16 Aug</b><span>Reading week — catch up and consolidate</span></div>
+    <div class="kd"><b>Seminars</b><span>Live seminars in units 3, 6, 10 and 13 — check Canvas for exact times</span></div>
+    <div class="kd"><b>Mon 19 Oct</b><span>Reflective report (40%, 3,000 words) + Kenbia case study (60%, 5,000 words) + MCQ — all by 12:00 UK</span></div>
+  </div>
+
+  <footer>Progress is saved in this browser. Weekly logs: reflection journal → 40% reflective report · Kenbia file → 60% case study.</footer>
+</div>
+
+<script>
+const DEADLINE = new Date(2026, 9, 19, 12, 0, 0);
+const W = [
+ {n:1, s:"2026-06-29", unit:"Unit 1 — Principles and sources of nuclear law", topic:"What nuclear law is · sources · IAEA and key institutions",
+  les:["Lesson 1 — What is nuclear law? Key principles underpinning it (1.1–1.2)","Lesson 2 — Sources of nuclear law and key players (1.3–1.4)","The IAEA and subsidiary bodies (1.5)"],
+  due:["Discussion forum: nuclear power","Principles map forum","Institutions and organisations research"], sem:"Live seminar introduction — Fri 3 Jul"},
+ {n:2, s:"2026-07-06", unit:"Unit 2 — Safety, security and safeguards", topic:"How nuclear energy is generated · intro to the 3S · reactor components",
+  les:["How is nuclear energy generated? (2.1)","The 3S approach and liability (2.2–2.3)","Reactor components, commercial operations, new technologies (2.4–2.5)"],
+  due:["Report on power stations","Share & compare: fuel cycle and power station lifetime regulation"]},
+ {n:3, s:"2026-07-13", unit:"Unit 3 — 3S regulatory framework", topic:"Safety · security · safeguards in depth",
+  les:["Safety: regulatory responsibility, environmental protection (3.1–3.3)","Security: international agreements, terrorism conventions (3.4–3.6)","Safeguards, and how the 3S link together (3.7–3.8)"],
+  due:["Share & compare: Ruritania","Formative activity: advisory paper"], sem:"Live Seminar 1 — check Canvas for time"},
+ {n:4, s:"2026-07-20", unit:"Unit 4 — Justification", topic:"Radiation · ICRP 103 (2007) · the justification principle · case law",
+  les:["Radiation and the work of the ICRP (4.1–4.2)","Origins of the justification principle; ICRP 103 (4.3–4.4)","Applying justification: benefits/costs, legal frameworks, case law (4.5–4.8)"],
+  due:["Activity: justification principle","Formative activity: BNFL MOX case (2001)"]},
+ {n:5, s:"2026-07-27", unit:"Unit 5 — Licensing and operation", topic:"Goals-based vs prescriptive regimes · UK vs US licensing", heavy:true,
+  les:["Goals-based vs prescriptive regimes (5.1)","Licence granting and managing long-term operation (5.2–5.3)","Comparative licensing: UK and US approaches (5.4)"],
+  due:["Formative activity: regulatory regimes","Share & compare: extending the lifetime of nuclear plants","Formative activity: licensing report"]},
+ {n:6, s:"2026-08-03", unit:"Unit 6 — Consenting and permitting", topic:"IAEA approach · UK nuclear legislation · small modular reactors", grade:true,
+  les:["The IAEA approach to regulatory requirements (6.1)","UK nuclear legislation; permits and consent for new build (6.2–6.3)","Small modular reactors and CORDEL (6.4–6.6)"],
+  due:["Share & compare: regulatory requirements","Discussion: SMR regulatory framework","Formative Assignment 1: REFLECTION"], sem:"Live Seminar 2 — check Canvas for time"},
+ {n:7, s:"2026-08-10", unit:"Unit 7 — Reading week", topic:"Nothing due — catch up and consolidate", read:true,
+  les:["Catch up on any unfinished lessons or activities","Consolidate notes from units 1–6 into revision summaries","Review tutor feedback on Formative Assignment 1"],
+  due:[]},
+ {n:8, s:"2026-08-17", unit:"Unit 8 — Nuclear liability, compensation and insurance", topic:"Paris and Vienna regimes · harmonisation · insurance pools",
+  les:["Nuclear liability principles in the international regimes (8.1–8.2)","Paris vs Vienna: a comparative approach; the case for harmonisation (8.3–8.5)","Insurance pools and the scope of nuclear liability (8.6–8.7)"],
+  due:["Activity: liability losses"]},
+ {n:9, s:"2026-08-24", unit:"Unit 9 — Transport of nuclear materials and fuel", topic:"The fuel cycle · IAEA transport regulations · packaging", mcq:true,
+  les:["Transport in the nuclear fuel cycle (9.1–9.3)","IAEA transport regulations; packaging, labelling, marking (9.4–9.5)","Two contracting parties under Paris or Vienna (9.6)"],
+  due:["Discussion: transportation of nuclear material report"]},
+ {n:10, s:"2026-08-31", unit:"Unit 10 — International trade: export controls and safeguards", topic:"Non-proliferation · dual-use · the EU regime",
+  les:["Non-proliferation principles and dual-use issues (10.1–10.3)","Safeguards explained; limits of the NPT regime (10.4–10.6)","The EU export control regime (10.7)"],
+  due:["Formative activity: EU dual-use regulation review","Report: import restrictions by member states"], sem:"Live Seminar 3 — check Canvas for time"},
+ {n:11, s:"2026-09-07", unit:"Unit 11 — Radioactive waste management", topic:"Waste classification · storage and disposal · long-term solutions", heavy:true,
+  les:["Sources and classification of radioactive waste (11.1–11.2)","Options for disposal (11.3)","Long-term storage solutions (11.4–11.5)"],
+  due:["Share & compare: radioactive waste sources","Share & compare: near and off-site storage","Report: global long-term storage proposals"]},
+ {n:12, s:"2026-09-14", unit:"Unit 12 — Decommissioning", topic:"Dismantling options · costs and financing · recycle and reuse",
+  les:["Immediate vs deferred dismantling; entombment (12.1–12.2)","Decommissioning models and financing (12.3–12.4)","Lessons learned; recycle and reuse (12.5–12.6)"],
+  due:["Share & compare: decommissioning research","Share & compare: decommissioning projects in Europe"]},
+ {n:13, s:"2026-09-21", unit:"Unit 13 — Environmental and energy law", topic:"Three Mile Island · Chernobyl · Fukushima · climate change",
+  les:["Three case studies: TMI, Chernobyl, Fukushima (13.1–13.3)","Emergency arrangements (13.4)","Nuclear power, the environment and a nuclear future (13.5)"],
+  due:["Formative activity: Three Mile Island accident report","Discussion: climate change"], sem:"Live Seminar 4 — check Canvas for time"},
+ {n:14, s:"2026-09-28", unit:"Assignment prep — week 1 of 3", topic:"Outlines and source gathering", prep:true,
+  les:["Kenbia case study: build the outline from your Kenbia file (regulator, licensing, 3S, liability, transport, safeguards, waste, decommissioning, emergencies)","Gather sources: IAEA Handbook on Nuclear Law, Milestones approach, module readings","Reflective report: assemble journal entries and pick your key learning moments"],
+  due:[]},
+ {n:15, s:"2026-10-05", unit:"Assignment prep — week 2 of 3", topic:"Full drafts", prep:true,
+  les:["Draft the Kenbia case study (target: full 5,000-word draft by Sun 11 Oct)","Draft the reflective report (target: full 3,000-word draft)","Attempt the MCQ if available — revise Unit 9 transport regulations first"],
+  due:[]},
+ {n:16, s:"2026-10-12", unit:"Assignment prep — week 3 of 3", topic:"Polish and submit early", prep:true,
+  les:["Revise both drafts: structure, argument, word count","Check citations/OSCOLA, proofread, format","Submit both assignments + MCQ by Sat 17 Oct — do not wait for Monday"],
+  due:["FINAL DEADLINE Mon 19 Oct 12:00 UK — reflective report (40%) + Kenbia case study (60%) + MCQ"]}
+];
+
+const DAY = 864e5;
+const fmt = d => d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+function buildTasks(w){
+  const start = new Date(w.s+"T00:00:00");
+  const dates = [...Array(7)].map((_,i)=>new Date(start.getTime()+i*DAY));
+  const names = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const t = [];
+  const prevDue = w.n>1 ? W[w.n-2].due : [];
+  if (w.read){
+    t.push({d:0, txt:"Nothing due today — enjoy the breather", tag:"Rest"});
+    t.push({d:1, txt:w.les[0], tag:"Catch-up"});
+    t.push({d:2, txt:w.les[1], tag:"Revision"});
+    t.push({d:3, txt:w.les[2], tag:"Feedback"});
+    t.push({d:4, txt:"Start your Kenbia file if you haven't — one section per unit so far", tag:"Kenbia", cls:"warn"});
+    t.push({d:5, txt:"Skim ahead: Unit 8 liability regimes (Paris and Vienna Conventions)", tag:"Preview"});
+    t.push({d:6, txt:"Reflection journal: mid-module review — what's working, what isn't?", tag:"Logs"});
+  } else if (w.prep){
+    t.push({d:0, txt: prevDue.length? "Submit: "+prevDue.join(" · ") : "Plan the week — set daily writing targets", tag: prevDue.length?"Due 12:00":"Plan", cls: prevDue.length?"danger":""});
+    t.push({d:1, txt:w.les[0], tag:"Kenbia", cls:"warn"});
+    t.push({d:2, txt:w.les[0].startsWith("Revise")? "Continue revisions — fresh eyes on yesterday's edits" : "Continue: "+w.les[0].split(":")[0].toLowerCase(), tag:"Kenbia", cls:"warn"});
+    t.push({d:3, txt:w.les[1], tag:"Sources"});
+    t.push({d:4, txt:w.les[2], tag:"Reflective", cls:"info"});
+    t.push({d:5, txt:"Writing day — protect at least 3 focused hours", tag:"Write"});
+    t.push({d:6, txt:"Review the week's writing; set next week's targets", tag:"Review"});
+  } else {
+    t.push({d:0, txt: prevDue.length? "Submit by 12:00: "+prevDue.join(" · ")+" — then skim the new unit" : "Skim the unit structure and resource list", tag: prevDue.length?"Due 12:00":"Start", cls: prevDue.length?"danger":""});
+    t.push({d:1, txt:w.les[0], tag:"Lesson"});
+    t.push({d:2, txt:w.les[1], tag:"Lesson"});
+    t.push({d:3, txt:w.les[2], tag:"Lesson"});
+    t.push({d:4, txt: w.sem ? w.sem : "Review the week's notes; tidy them into your revision summary", tag: w.sem?"Seminar":"Review", cls: w.sem?"info":""});
+    t.push({d:5, txt: w.due.length? "Draft: "+w.due.join(" · ")+" (due Mon 12:00 UK)" : "Free study / catch-up", tag: w.due.length?"Due Mon":"Flex", cls: w.due.length?"warn":""});
+    t.push({d:6, txt:"Reflection journal entry + Kenbia file: what would a newcomer state need on this topic?", tag:"Logs"});
+  }
+  return t.map(x=>({...x, day:names[x.d], date:fmt(dates[x.d])}));
+}
+
+let store = {};
+try{ store = JSON.parse(localStorage.getItem("nuclaw-tracker"))||{}; }catch(e){}
+function save(){ try{ localStorage.setItem("nuclaw-tracker", JSON.stringify(store)); }catch(e){} }
+
+function curWeek(){
+  const now = new Date();
+  for (let i=W.length-1;i>=0;i--){ if (now >= new Date(W[i].s+"T00:00:00")) return W[i].n; }
+  return 1;
+}
+let sel = curWeek();
+
+function weekDone(n){ const s=store["w"+n]||{}; return Object.values(s).filter(Boolean).length; }
+
+function renderNav(){
+  const nav = document.getElementById("nav");
+  nav.innerHTML = "";
+  W.forEach(w=>{
+    const b = document.createElement("button");
+    const d = weekDone(w.n);
+    b.innerHTML = "W"+w.n+'<span class="dot '+(d>=7?"done":d>0?"part":"")+'"></span>';
+    if (w.n===sel) b.classList.add("active");
+    else if (w.n===curWeek()) b.classList.add("cur");
+    b.onclick = ()=>{ sel=w.n; render(); };
+    nav.appendChild(b);
+  });
+}
+
+function render(){
+  renderNav();
+  const w = W[sel-1];
+  const tasks = buildTasks(w);
+  const st = store["w"+w.n] || {};
+  const done = tasks.filter((_,i)=>st[i]).length;
+  const start = new Date(w.s+"T00:00:00");
+  const end = new Date(start.getTime()+6*DAY);
+  const isCur = sel===curWeek();
+  const off = 100.5 - (100.5*done/tasks.length);
+
+  let alert = "";
+  const now = new Date();
+  if (w.n===16) alert = '<div class="alert amber"><b>!</b><span>Final week — both assignments and the MCQ are due Mon 19 Oct at 12:00 midday UK. Aim to submit by Saturday.</span></div>';
+  else if (isCur && w.n>1 && W[w.n-2].due.length){
+    const mon = new Date(start); mon.setHours(12,0,0,0);
+    if (now < mon) alert = '<div class="alert amber"><b>!</b><span>Due today by 12:00 UK: '+W[w.n-2].due.join(" · ")+'</span></div>';
+    else if (!st[0]) alert = '<div class="alert red"><b>!</b><span>The 12:00 deadline has passed — if not yet submitted: '+W[w.n-2].due.join(" · ")+'</span></div>';
+  }
+  if (w.grade) alert += '<div class="alert blue"><b>i</b><span>Formative Assignment 1 (Reflection) is due this week — the feedback is your roadmap for the 40% reflective report.</span></div>';
+  if (w.mcq) alert += '<div class="alert blue"><b>i</b><span>The graded MCQ covers this unit’s transport regulations — make careful notes.</span></div>';
+
+  document.getElementById("main").innerHTML =
+   '<div class="card">'+
+    '<div class="chead"><div>'+
+      '<p class="eyebrow">Week '+w.n+' · '+fmt(start)+' – '+fmt(end)+(isCur?" · this week":"")+'</p>'+
+      '<h2>'+w.unit+'</h2><p class="topic">'+w.topic+'</p></div>'+
+      '<div class="ring"><svg width="60" height="60" viewBox="0 0 40 40">'+
+        '<circle cx="20" cy="20" r="16" fill="none" stroke="var(--line)" stroke-width="4"/>'+
+        '<circle cx="20" cy="20" r="16" fill="none" stroke="var(--teal-mid)" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="'+off+'"/></svg>'+
+        '<span class="num">'+done+'/'+tasks.length+'</span></div>'+
+    '</div>'+ alert + '<div class="tasks" id="rows"></div>'+
+    '<div class="cfoot">'+(w.prep? 'Assignment prep: reflective report 3,000 words (40%) · Kenbia case study 5,000 words (60%) · due Mon 19 Oct 12:00 UK.' : 'Weekly habit: journal entry (→ reflective report, 40%) and Kenbia file note (→ case study, 60%).')+'</div>'+
+   '</div>';
+
+  const rows = document.getElementById("rows");
+  tasks.forEach((t,i)=>{
+    const r = document.createElement("div");
+    r.className = "row"+(st[i]?" done":"");
+    r.setAttribute("role","button"); r.tabIndex=0;
+    r.innerHTML = '<span class="chk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>'+
+      '<span class="day"><b>'+t.day+'</b><span>'+t.date+'</span></span>'+
+      '<span class="txt">'+t.txt+'</span>'+
+      '<span class="tag '+(t.cls||"")+'">'+t.tag+'</span>';
+    const toggle = ()=>{ st[i]=!st[i]; store["w"+w.n]=st; save(); render(); };
+    r.onclick = toggle;
+    r.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggle(); } };
+    rows.appendChild(r);
+  });
+
+  const total = W.reduce((a,w)=>a+7,0);
+  const alldone = W.reduce((a,w)=>a+weekDone(w.n),0);
+  const pct = Math.round(100*alldone/total);
+  document.getElementById("ovfill").style.width = pct+"%";
+  document.getElementById("ovlbl").textContent = pct+"% · "+alldone+"/"+total+" tasks";
+
+  const days = Math.max(0, Math.ceil((DEADLINE-new Date())/DAY));
+  document.getElementById("cd").textContent = days;
+}
+render();
+</script>
+</body>
+</html>
